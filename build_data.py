@@ -204,7 +204,7 @@ for ep_no, topic, emoji, rows in EP:
     eps.append(e)
 
 root = os.path.dirname(os.path.abspath(__file__))
-data = {"channel": "https://www.youtube.com/@GRIM_ENG", "instagram": "https://www.instagram.com/kyeore_lee/", "episodes": eps}
+data = {"channel": "https://www.youtube.com/@GRIM_ENG", "instagram": "https://www.instagram.com/grim_eng_daily/", "episodes": eps}
 with open(os.path.join(root, "data.js"), "w", encoding="utf-8") as f:
     f.write("// 그림영어 쇼츠 1~21회 · 63개 표현 (2026-12-13 생성)\n")
     f.write("window.GAME_DATA = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n")

@@ -1,7 +1,7 @@
 // 그림영어 쇼츠 1~21회 · 63개 표현 (2026-12-13 생성)
 window.GAME_DATA = {
  "channel": "https://www.youtube.com/@GRIM_ENG",
- "instagram": "https://www.instagram.com/kyeore_lee/",
+ "instagram": "https://www.instagram.com/grim_eng_daily/",
  "episodes": [
   {
    "no": 1,

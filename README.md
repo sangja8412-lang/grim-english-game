@@ -4,7 +4,7 @@
 
 - 라이브: https://sangja8412-lang.github.io/grim-english-game/
 - 유튜브: https://www.youtube.com/@GRIM_ENG
-- 인스타: https://www.instagram.com/kyeore_lee/
+- 인스타: https://www.instagram.com/grim_eng_daily/
 
 ## 게임 구성
 
