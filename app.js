@@ -1,0 +1,385 @@
+/* 그림영어 3단계 게임 — 바닐라 JS */
+(function () {
+  "use strict";
+
+  const D = window.GAME_DATA;
+  const EPS = D.episodes;
+  const ALL = [];
+  EPS.forEach(function (e) {
+    e.expressions.forEach(function (x) { ALL.push(Object.assign({ topic: e.topic, emoji: e.emoji, epNo: e.no, yt: e.yt }, x)); });
+  });
+
+  const screenEl = document.getElementById("screen");
+  const STORE_KEY = "grim-english-game-v1";
+
+  /* ---------- 저장소 ---------- */
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+      return { best: s.best || 0, eps: s.eps || {} };
+    } catch (e) {
+      return { best: 0, eps: {} };
+    }
+  }
+  function saveState(s) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  let store = loadState();
+
+  /* ---------- 유틸 ---------- */
+  function shuffle(a) {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = r[i]; r[i] = r[j]; r[j] = t;
+    }
+    return r;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function epByNo(no) { return EPS.find(function (e) { return e.no === no; }); }
+  function scrollTop() { window.scrollTo({ top: 0, behavior: "auto" }); }
+
+  /* ---------- 문제 만들기 ---------- */
+  // 같은 단계(1·2·3)의 다른 회차 표현을 오답으로 → 강도 비교가 핵심
+  function makeOptions(item) {
+    const pool = ALL.filter(function (x) {
+      return x.stage === item.stage && x.en !== item.en && x.ep !== item.ep;
+    });
+    const fallback = ALL.filter(function (x) { return x.en !== item.en; });
+    const picks = shuffle(pool.length >= 3 ? pool : fallback).slice(0, 3);
+    return shuffle([item].concat(picks)).map(function (x) {
+      return { en: x.en, correct: x.en === item.en };
+    });
+  }
+
+  let game = null;
+  let skipHash = false;
+
+  function setHash(h) {
+    if ((location.hash || "").replace("#", "") === h) return;
+    skipHash = true;
+    location.hash = h;
+  }
+
+  function startEpisode(no) {
+    const e = epByNo(no);
+    if (!e) return location.hash = "";
+    game = {
+      mode: "episode",
+      epNo: no,
+      topic: e.topic,
+      emoji: e.emoji,
+      yt: e.yt,
+      queue: e.expressions.map(function (x) { return Object.assign({ topic: e.topic, emoji: e.emoji, epNo: e.no, yt: e.yt }, x); }),
+      idx: 0,
+      correct: 0,
+      log: [],
+      answered: false,
+      options: null
+    };
+    setHash("ep" + no);
+    renderQuiz();
+  }
+
+  function startChallenge() {
+    game = {
+      mode: "challenge",
+      queue: shuffle(ALL).slice(0, 10),
+      idx: 0,
+      correct: 0,
+      log: [],
+      answered: false,
+      options: null
+    };
+    setHash("challenge");
+    renderQuiz();
+  }
+
+  /* ---------- 홈 ---------- */
+  function renderHome() {
+    const solved = Object.keys(store.eps).length;
+    const latest = EPS[EPS.length - 1];
+    const tiles = EPS.slice().sort(function (a, b) { return b.no - a.no; }).map(function (e) {
+      const got = store.eps[e.no];
+      const done = typeof got === "number";
+      return (
+        '<button class="tile' + (done ? " done" : "") + (e.no === latest.no ? " latest" : "") + '" data-ep="' + e.no + '" aria-label="' + e.no + '회 ' + esc(e.topic) + ' 풀기">' +
+        '<span class="no">' + pad(e.no) + "회</span>" +
+        '<span class="emoji" aria-hidden="true">' + e.emoji + "</span>" +
+        '<span class="topic">' + esc(e.topic) + "</span>" +
+        (done ? '<span class="mark">' + got + "/3</span>" : "") +
+        "</button>"
+      );
+    }).join("");
+
+    screenEl.innerHTML =
+      '<div class="fade">' +
+        '<section class="hero">' +
+          '<span class="hero-kicker">그림영어 쇼츠 · 3단계 표현</span>' +
+          "<h1>그림 한 장 보고<br><em>원어민 3단계</em>를 맞혀요</h1>" +
+          "<p>쇼츠 21편에 담긴 63개 표현을 그림 퀴즈로 복습합니다. 같은 뜻도 상황마다 얼마나 센지 골라 보세요.</p>" +
+          '<div class="hero-stats">' +
+            '<div class="hero-stat"><strong>21</strong><span>회차</span></div>' +
+            '<div class="hero-stat"><strong>63</strong><span>표현</span></div>' +
+            '<div class="hero-stat"><strong>' + solved + '</strong><span>푼 회차</span></div>' +
+          "</div>" +
+        "</section>" +
+
+        '<section class="cta">' +
+          '<button class="btn btn-primary" id="go-challenge">' +
+            "<span>랜덤 10문제 챌린지</span>" +
+            "<small>" + (store.best > 0 ? "최고 " + store.best + "/10" : "전체에서 무작위") + "</small>" +
+          "</button>" +
+          '<div class="btn-row">' +
+            '<button class="btn btn-ghost" id="go-latest">최신 ' + latest.no + "회 <b>" + esc(latest.topic) + "</b></button>" +
+            '<button class="btn btn-ghost" id="go-first">1회부터</button>' +
+          "</div>" +
+        "</section>" +
+
+        '<section class="section-head"><h2>회차별로 풀기</h2><span>최신순</span></section>' +
+        '<div class="grid">' + tiles + "</div>" +
+      "</div>";
+
+    document.getElementById("go-challenge").addEventListener("click", startChallenge);
+    document.getElementById("go-latest").addEventListener("click", function () { startEpisode(latest.no); });
+    document.getElementById("go-first").addEventListener("click", function () { startEpisode(1); });
+    screenEl.querySelectorAll("[data-ep]").forEach(function (b) {
+      b.addEventListener("click", function () { startEpisode(Number(b.dataset.ep)); });
+    });
+    scrollTop();
+  }
+
+  /* ---------- 퀴즈 ---------- */
+  function renderQuiz() {
+    const q = game.queue[game.idx];
+    const total = game.queue.length;
+    const pct = (game.idx / total) * 100;
+    game.answered = false;
+    game.options = makeOptions(q);
+
+    const tag = game.mode === "challenge"
+      ? "랜덤 챌린지"
+      : q.epNo + "회 · " + q.topic;
+
+    screenEl.innerHTML =
+      '<div class="fade">' +
+        '<div class="quiz-top">' +
+          '<button class="icon-btn" id="quit" aria-label="그만두고 홈으로">' +
+            '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>' +
+          "</button>" +
+          '<div class="progress-wrap">' +
+            '<div class="progress-meta"><span><b>' + (game.idx + 1) + "</b> / " + total + "</span>" +
+              "<span>" + (game.mode === "challenge" ? "정답 " + game.correct : esc(game.topic)) + "</span></div>" +
+            '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          "</div>" +
+          (game.mode === "challenge" ? '<span class="score-chip">' + game.correct + "점</span>" : "") +
+        "</div>" +
+
+        '<div class="q-card">' +
+          '<div class="q-media">' +
+            '<img src="' + q.img + '" alt="상황을 보여주는 그림" draggable="false" />' +
+            '<span class="q-tag">' + esc(tag) + "</span>" +
+          "</div>" +
+          '<div class="q-body">' +
+            '<div class="q-prompt">이 그림과 상황에 맞는 영어는?</div>' +
+            '<div class="q-hint">' + esc(q.ko) + "</div>" +
+          "</div>" +
+        "</div>" +
+
+        '<div class="options" id="opts">' +
+          game.options.map(function (o, i) {
+            return '<button class="opt" data-i="' + i + '"><span class="key">' + "ABCD"[i] + "</span><span class=\"en\">" + esc(o.en) + "</span></button>";
+          }).join("") +
+        "</div>" +
+        '<div id="fb-slot"></div>' +
+      "</div>";
+
+    document.getElementById("quit").addEventListener("click", goHome);
+    screenEl.querySelectorAll(".opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (game.answered) return;
+        answer(Number(btn.dataset.i));
+      });
+    });
+
+    // 다음 문제 이미지 미리 받기
+    const nxt = game.queue[game.idx + 1];
+    if (nxt) { const im = new Image(); im.src = nxt.img; }
+    scrollTop();
+  }
+
+  function answer(pickedIdx) {
+    if (game.answered) return;
+    game.answered = true;
+    const q = game.queue[game.idx];
+    const picked = game.options[pickedIdx];
+    const ok = picked.correct;
+    if (ok) game.correct++;
+    game.log.push({ q: q, ok: ok, picked: picked.en });
+
+    const optEls = screenEl.querySelectorAll(".opt");
+    optEls.forEach(function (el, i) {
+      el.disabled = true;
+      const o = game.options[i];
+      if (o.correct) el.classList.add("correct");
+      else if (i === pickedIdx) el.classList.add("wrong");
+      else el.classList.add("dim");
+    });
+    screenEl.querySelector(".bar i").style.width = ((game.idx + 1) / game.queue.length) * 100 + "%";
+    if (game.mode === "challenge") {
+      const chip = screenEl.querySelector(".score-chip");
+      if (chip) chip.textContent = game.correct + "점";
+    }
+
+    const last = game.idx === game.queue.length - 1;
+    const fb = document.createElement("div");
+    fb.className = "feedback " + (ok ? "ok" : "no");
+    fb.innerHTML =
+      '<div class="fb-head ' + (ok ? "ok" : "no") + '"><span class="ico">' + (ok ? "✓" : "✕") + "</span>" +
+        (ok ? "정답!" : "아쉬워요") + "</div>" +
+      '<div class="fb-answer">' + esc(q.en) +
+        "<small>" + esc(q.ko) + "</small>" +
+      "</div>" +
+      '<div class="fb-ex"><b>예문</b>' + esc(q.ex_en) + "<br>" + esc(q.ex_ko) + "</div>" +
+      '<a class="fb-link" href="' + q.yt + '" target="_blank" rel="noopener">' + q.epNo + "회 쇼츠로 보기 ↗</a>" +
+      '<div class="fb-next">' +
+        (last
+          ? '<button class="btn btn-primary" id="to-result">결과 보기</button>'
+          : '<button class="btn btn-primary" id="next-q">다음 문제</button>') +
+      "</div>";
+    document.getElementById("fb-slot").appendChild(fb);
+    fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    const btn = document.getElementById(last ? "to-result" : "next-q");
+    btn.addEventListener("click", function () {
+      if (last) renderResult();
+      else { game.idx++; renderQuiz(); }
+    });
+  }
+
+  /* ---------- 결과 ---------- */
+  function renderResult() {
+    const total = game.queue.length;
+    const score = game.correct;
+    const pct = Math.round((score / total) * 100);
+    const wrong = game.log.filter(function (l) { return !l.ok; });
+
+    if (game.mode === "challenge") {
+      if (score > store.best) { store.best = score; saveState(store); }
+    } else {
+      const prev = store.eps[game.epNo];
+      if (typeof prev !== "number" || score > prev) { store.eps[game.epNo] = score; saveState(store); }
+    }
+
+    let head, sub, stars = "";
+    if (pct === 100) {
+      head = "완벽해요! 찢었어요 ✨";
+      sub = total === 3 ? "세 단계를 정확히 갈랐어요. 이 표현은 이제 내 것." : "10문제 전부 정답! 원어민 감각 그대로예요.";
+      stars = "★★★";
+    } else if (pct >= 70) {
+      head = "좋아요, 거의 다 왔어요";
+      sub = total === 3 ? "한 문제만 다시 보면 3/3이에요." : "헷갈린 표현만 한 번 더 보면 완벽해집니다.";
+      stars = "★★☆";
+    } else if (pct >= 40) {
+      head = "조금만 더!";
+      sub = "같은 뜻도 강도가 다르다는 것만 기억하면 금방 늘어요.";
+      stars = "★☆☆";
+    } else {
+      head = "이제 시작이에요";
+      sub = "틀린 표현에 정답이 정리돼 있어요. 그 회차 쇼츠를 한 번 보면 확실해집니다.";
+      stars = "☆☆☆";
+    }
+
+    const circ = 2 * Math.PI * 64;
+    const reviewHTML = wrong.length
+      ? '<div class="review"><h3>다시 볼 표현 ' + wrong.length + "개</h3><ul>" +
+        wrong.map(function (l) {
+          return '<li><span class="r-en">' + esc(l.q.en) + "</span>" +
+            '<span class="r-meta">' + l.q.epNo + "회 · " + esc(l.q.topic) + " · " + l.q.stage + "단계</span>" +
+            '<span class="r-ko">' + esc(l.q.ko) + "</span></li>";
+        }).join("") + "</ul></div>"
+      : '<div class="perfect">틀린 문제가 없어요. 이 회차 표현을 그대로 말해 보세요 — 입에 붙는 순간 진짜 내 표현이 됩니다.</div>';
+
+    const actions =
+      '<div class="btn-row">' +
+        (game.mode === "episode"
+          ? '<button class="btn btn-primary" id="again">이 회차 다시</button>' +
+            '<button class="btn btn-ghost" id="next-ep">' + (game.epNo < 21 ? (game.epNo + 1) + "회 풀기" : "1회 풀기") + "</button>"
+          : '<button class="btn btn-primary" id="again">한 번 더</button>' +
+            '<button class="btn btn-ghost" id="to-home">회차 고르기</button>') +
+      "</div>" +
+      '<div class="btn-row" style="margin-top:8px">' +
+        '<a class="btn btn-ghost" href="' + (game.mode === "episode" ? game.yt : D.channel) + '" target="_blank" rel="noopener" style="justify-content:center">' +
+          (game.mode === "episode" ? "이 회차 쇼츠 보기 ↗" : "유튜브 채널 가기 ↗") + "</a>" +
+        '<button class="btn btn-ghost" id="to-home2" style="justify-content:center">홈으로</button>' +
+      "</div>";
+
+    screenEl.innerHTML =
+      '<div class="result fade">' +
+        '<div class="ring">' +
+          '<svg viewBox="0 0 148 148" aria-hidden="true">' +
+            '<circle class="track" cx="74" cy="74" r="64"></circle>' +
+            '<circle class="val" cx="74" cy="74" r="64" stroke-dasharray="' + circ + '" stroke-dashoffset="' + circ + '"></circle>' +
+          "</svg>" +
+          '<div class="ring-num">' + score + "<small>/" + total + "</small></div>" +
+        "</div>" +
+        '<div class="stars" aria-hidden="true">' + stars + "</div>" +
+        "<h2>" + head + "</h2>" +
+        '<p class="sub">' + (game.mode === "episode" ? game.emoji + " " + game.epNo + "회 · " + esc(game.topic) + "<br>" : "") + sub + "</p>" +
+        reviewHTML +
+        actions +
+      "</div>";
+
+    const val = screenEl.querySelector(".ring .val");
+    requestAnimationFrame(function () {
+      val.style.strokeDashoffset = String(circ * (1 - score / total));
+    });
+
+    const again = document.getElementById("again");
+    again.addEventListener("click", function () {
+      if (game.mode === "episode") startEpisode(game.epNo);
+      else startChallenge();
+    });
+    const nextEp = document.getElementById("next-ep");
+    if (nextEp) nextEp.addEventListener("click", function () {
+      const n = game.epNo < 21 ? game.epNo + 1 : 1;
+      startEpisode(n);
+    });
+    ["to-home", "to-home2"].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener("click", goHome);
+    });
+    scrollTop();
+  }
+
+  /* ---------- 이동 ---------- */
+  function goHome() {
+    setHash("");
+    game = null;
+    renderHome();
+  }
+
+  function routeFromHash() {
+    const h = (location.hash || "").replace("#", "");
+    const m = h.match(/^ep(\d{1,2})$/);
+    if (m) { startEpisode(Number(m[1])); return true; }
+    if (h === "challenge") { startChallenge(); return true; }
+    return false;
+  }
+
+  window.addEventListener("hashchange", function () {
+    if (skipHash) { skipHash = false; return; }
+    if (!routeFromHash()) { game = null; renderHome(); }
+  });
+  document.querySelector('[data-go="home"]').addEventListener("click", function (e) {
+    e.preventDefault();
+    goHome();
+  });
+
+  if (!routeFromHash()) renderHome();
+})();

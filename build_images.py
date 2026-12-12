@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""그림영어 웹게임용 삽화(정사각 720x720)와 카드뉴스용 4:5 컷을 만든다."""
+from PIL import Image
+import os, sys
+
+WS = "/workspace"
+OUT = os.path.join(WS, "work/grim-english-game/img")
+CARD = os.path.join(WS, "work/grim-english-game/card-src")
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(CARD, exist_ok=True)
+
+SRC = {
+    1: ("frame", "/workspace/tmp/e01_s%d.png"),
+    2: ("cut", "/workspace/work/grim02/cut%d_stage%d.png"),
+    3: ("cut", "/workspace/work/grim03/cut%d_stage%d.png"),
+    4: ("cut", "/workspace/work/grim04/cut%d_stage%d.png"),
+    5: ("cut", "/workspace/work/grim05/cut%d_stage%d.png"),
+    6: ("cut", "/workspace/work/grim06/cut%d_stage%d.png"),
+    7: ("cut", "/workspace/work/grim07/cut%d_stage%d.png"),
+    8: ("cut", "/workspace/work/grim08/cut%d_stage%d.png"),
+    9: ("cut", "/workspace/work/grim09/cut%d_stage%d.png"),
+    10: ("cut", "/workspace/work/grim10/cut%d_stage%d.png"),
+    11: ("cut", "/workspace/work/grim11/cut%d_stage%d.png"),
+    12: ("cut", "/workspace/work/grim12/cut%d_stage%d.png"),
+    13: ("cut", "/workspace/work/grim13/cut%d_stage%d.png"),
+    14: ("frame", "/workspace/tmp/e14_s%d.png"),
+    15: ("cut", "/workspace/work/grim15i/cut%d_stage%d.png"),
+    16: ("cut", "/workspace/work/grim16/cut%d_stage%d.png"),
+    17: ("cut", "/workspace/work/grim17/cut%d_stage%d.png"),
+    18: ("cut", "/workspace/work/grim18/cut%d_stage%d.png"),
+    19: ("cut", "/workspace/work/grim19/cut%d_stage%d.png"),
+    20: ("cut", "/workspace/work/grim20/cut%d_stage%d.png"),
+    21: ("cut", "/workspace/work/grim21/cut%d_stage%d.png"),
+}
+
+
+def square(im, top_frac=0.0):
+    w, h = im.size
+    side = min(w, h)
+    y = int(h * top_frac) if h > w else 0
+    y = min(y, h - side)
+    x = (w - side) // 2
+    return im.crop((x, y, x + side, y + side))
+
+
+def four_five(im, top_frac=0.02):
+    w, h = im.size
+    th = int(w * 5 / 4)
+    y = int(h * top_frac)
+    y = min(y, h - th)
+    return im.crop((0, y, w, y + th))
+
+
+for ep, (kind, pat) in SRC.items():
+    for s in (1, 2, 3):
+        path = pat % (s,) if kind == "frame" else pat % (s + 1, s)
+        if not os.path.exists(path):
+            print("MISSING", path); sys.exit(1)
+        im = Image.open(path).convert("RGB")
+        sq = square(im).resize((720, 720), Image.LANCZOS)
+        sq.save(os.path.join(OUT, f"e{ep:02d}-{s}.jpg"), quality=84, optimize=True)
+        if ep == 21:
+            ff = four_five(im).resize((1100, 1375), Image.LANCZOS)
+            ff.save(os.path.join(CARD, f"e21-{s}.jpg"), quality=90, optimize=True)
+
+# 21회 훅(표지용)
+hook = Image.open("/workspace/work/grim21/cut1_hook.png").convert("RGB")
+four_five(hook).resize((1100, 1375), Image.LANCZOS).save(os.path.join(CARD, "e21-hook.jpg"), quality=90, optimize=True)
+square(hook).resize((720, 720), Image.LANCZOS).save(os.path.join(OUT, "e21-hook.jpg"), quality=84, optimize=True)
+
+# 몽타주(검수용)
+files = [f"e{ep:02d}-{s}.jpg" for ep in sorted(SRC) for s in (1, 2, 3)]
+cell = 120
+cols = 9
+rows = (len(files) + cols - 1) // cols
+sheet = Image.new("RGB", (cols * cell, rows * (cell + 14)), "white")
+from PIL import ImageDraw
+d = ImageDraw.Draw(sheet)
+for i, f in enumerate(files):
+    im = Image.open(os.path.join(OUT, f)).resize((cell, cell))
+    x, y = (i % cols) * cell, (i // cols) * (cell + 14)
+    sheet.paste(im, (x, y))
+    d.text((x + 3, y + cell + 1), f[:-4], fill="black")
+sheet.save("/workspace/tmp/game_montage.jpg", quality=80)
+print("ok", len(files))
