@@ -158,7 +158,7 @@
   function renderQuiz() {
     const q = game.queue[game.idx];
     const total = game.queue.length;
-    const pct = (game.idx / total) * 100;
+    const pct = Math.max(4, (game.idx / total) * 100);
     game.answered = false;
     game.options = makeOptions(q);
 
