@@ -16,9 +16,9 @@
   function loadState() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-      return { best: s.best || 0, eps: s.eps || {} };
+      return { best: s.best || 0, eps: s.eps || {}, seen: s.seen || {} };
     } catch (e) {
-      return { best: 0, eps: {} };
+      return { best: 0, eps: {}, seen: {} };
     }
   }
   function saveState(s) {
@@ -66,6 +66,24 @@
     location.hash = h;
   }
 
+  const STAGES = ["가볍게", "기본", "강하게"];
+  const SAMPLE = epByNo(14) || EPS[0];
+  let focusNext = false;
+
+  function strength(stage) {
+    return '<div class="intensity" aria-label="표현 강도 ' + stage + '단계: ' + STAGES[stage - 1] + '">' +
+      STAGES.map(function (name, i) {
+        return '<span' + (i + 1 === stage ? ' class="active" aria-current="step"' : '') + '>' + (i + 1) + ' ' + name + '</span>';
+      }).join("") + '</div>';
+  }
+  function focusHeading(el) { if (el) el.focus({ preventScroll: true }); }
+  function startSample() {
+    game = { mode: "sample", queue: [ALL.find(function (x) {
+      return x.epNo === SAMPLE.no && x.stage === 2;
+    })], idx: 0, correct: 0, log: [], answered: false, options: null, streak: 0 };
+    renderQuiz();
+  }
+
   function startEpisode(no) {
     const e = epByNo(no);
     if (!e) return location.hash = "";
@@ -102,17 +120,23 @@
 
   /* ---------- 홈 ---------- */
   function renderHome() {
-    const solved = Object.keys(store.eps).length;
+    const solved = EPS.filter(function (e) { return typeof store.eps[e.no] === "number"; }).length;
+    const seen = ALL.filter(function (x) { return !!store.seen[x.epNo + "-" + x.stage]; }).length;
+    const art = SAMPLE.expressions.map(function (x) {
+      return '<img src="' + esc(x.img) + '" alt="" width="116" height="116" decoding="async" />';
+    }).join("");
     const latest = EPS[EPS.length - 1];
     const tiles = EPS.slice().sort(function (a, b) { return b.no - a.no; }).map(function (e) {
       const got = store.eps[e.no];
       const done = typeof got === "number";
+      const started = e.expressions.some(function (x) { return !!store.seen[e.no + "-" + x.stage]; });
+      const status = done ? "완료 · " + got + "/3" : started ? "풀어봄" : "미시작";
       return (
-        '<button class="tile' + (done ? " done" : "") + (e.no === latest.no ? " latest" : "") + '" data-ep="' + e.no + '" aria-label="' + e.no + '회 ' + esc(e.topic) + ' 풀기">' +
+        '<button class="tile' + (done ? " done" : "") + (e.no === latest.no ? " latest" : "") + '" data-ep="' + e.no + '" aria-label="' + e.no + '회 ' + esc(e.topic) + ' 풀기, ' + status + '">' +
         '<span class="no">' + pad(e.no) + "회</span>" +
-        '<span class="emoji" aria-hidden="true">' + e.emoji + "</span>" +
+        '<img class="tile-art" src="' + esc(e.expressions[0].img) + '" alt="" width="96" height="72" loading="lazy" />' +
         '<span class="topic">' + esc(e.topic) + "</span>" +
-        (done ? '<span class="mark">' + got + "/3</span>" : "") +
+        '<span class="mark' + (started || done ? " marked" : "") + '">' + status + "</span>" +
         "</button>"
       );
     }).join("");
@@ -120,15 +144,14 @@
     screenEl.innerHTML =
       '<div class="fade">' +
         '<section class="hero">' +
-          '<span class="hero-kicker">그림영어 쇼츠 · 3단계 표현</span>' +
-          "<h1>그림 한 장 보고<br><em>원어민 3단계</em>를 맞혀요</h1>" +
-          "<p>쇼츠 21편에 담긴 63개 표현을 그림 퀴즈로 복습합니다. 같은 뜻도 상황마다 얼마나 센지 골라 보세요.</p>" +
-          '<div class="hero-stats">' +
-            '<div class="hero-stat"><strong>21</strong><span>회차</span></div>' +
-            '<div class="hero-stat"><strong>63</strong><span>표현</span></div>' +
-            '<div class="hero-stat"><strong>' + solved + '</strong><span>푼 회차</span></div>' +
-          "</div>" +
-        "</section>" +
+          '<span class="hero-kicker">그림영어 · 3단계 표현</span>' +
+          '<h1 tabindex="-1">같은 뜻도,<br><em>세기가 달라요.</em></h1>' +
+          '<div class="hero-art" aria-hidden="true">' + art + '</div>' +
+          '<p>그림 한 장 보고, 이 상황에 딱 맞는 영어를 골라보세요.</p>' +
+          '<button class="btn btn-primary" id="go-sample">한 문제 맛보기 <span aria-hidden="true">→</span></button>' +
+        '</section>' +
+        '<section class="learning-summary" aria-label="학습 기록"><strong>완료 ' + solved + '/21회</strong>' +
+          '<span>새 기록에서 풀어본 표현 ' + seen + '/63</span><progress value="' + seen + '" max="63" aria-label="새 기록에서 풀어본 표현"></progress></section>' +
 
         '<section class="cta">' +
           '<button class="btn btn-primary" id="go-challenge">' +
@@ -145,6 +168,9 @@
         '<div class="grid">' + tiles + "</div>" +
       "</div>";
 
+    screenEl.dataset.view = "home";
+    if (focusNext) { focusHeading(screenEl.querySelector("h1")); focusNext = false; }
+    document.getElementById("go-sample").addEventListener("click", startSample);
     document.getElementById("go-challenge").addEventListener("click", startChallenge);
     document.getElementById("go-latest").addEventListener("click", function () { startEpisode(latest.no); });
     document.getElementById("go-first").addEventListener("click", function () { startEpisode(1); });
@@ -158,13 +184,13 @@
   function renderQuiz() {
     const q = game.queue[game.idx];
     const total = game.queue.length;
-    const pct = Math.max(4, (game.idx / total) * 100);
+    const pct = (game.idx / total) * 100;
     game.answered = false;
     game.options = makeOptions(q);
 
     const tag = game.mode === "challenge"
       ? "랜덤 챌린지"
-      : q.epNo + "회 · " + q.topic;
+      : game.mode === "sample" ? "맛보기 · " + q.topic : q.epNo + "회 · " + q.topic;
 
     screenEl.innerHTML =
       '<div class="fade">' +
@@ -174,8 +200,8 @@
           "</button>" +
           '<div class="progress-wrap">' +
             '<div class="progress-meta"><span><b>' + (game.idx + 1) + "</b> / " + total + "</span>" +
-              "<span>" + (game.mode === "challenge" ? "정답 " + game.correct : esc(game.topic)) + "</span></div>" +
-            '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+              "<span>" + esc(tag) + "</span></div>" +
+            '<div class="bar" role="progressbar" aria-label="답한 문제" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + game.idx + '"><i style="width:' + pct + '%"></i></div>' +
           "</div>" +
           (game.mode === "challenge" ? '<span class="score-chip">' + game.correct + "점</span>" : "") +
         "</div>" +
@@ -186,7 +212,7 @@
             '<span class="q-tag">' + esc(tag) + "</span>" +
           "</div>" +
           '<div class="q-body">' +
-            '<div class="q-prompt">이 그림과 상황에 맞는 영어는?</div>' +
+            '<h1 class="q-prompt" id="q-title" tabindex="-1">이 상황에 맞는 영어는?</h1>' +
             '<div class="q-hint">' + esc(q.ko) + "</div>" +
           "</div>" +
         "</div>" +
@@ -196,9 +222,11 @@
             return '<button class="opt" data-i="' + i + '"><span class="key">' + "ABCD"[i] + "</span><span class=\"en\">" + esc(o.en) + "</span></button>";
           }).join("") +
         "</div>" +
-        '<div id="fb-slot"></div>' +
+        '<div id="fb-slot" class="fb-slot"><p class="sr" role="status" id="answer-status"></p><div class="quiz-feedback" id="feedback-content"></div></div>' +
       "</div>";
 
+    screenEl.dataset.view = "quiz";
+    focusHeading(document.getElementById("q-title"));
     document.getElementById("quit").addEventListener("click", goHome);
     screenEl.querySelectorAll(".opt").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -220,6 +248,11 @@
     const picked = game.options[pickedIdx];
     const ok = picked.correct;
     if (ok) game.correct++;
+    game.streak = ok ? (game.streak || 0) + 1 : 0;
+    if (game.mode !== "sample") {
+      store.seen[q.epNo + "-" + q.stage] = true;
+      saveState(store);
+    }
     game.log.push({ q: q, ok: ok, picked: picked.en });
 
     const optEls = screenEl.querySelectorAll(".opt");
@@ -230,6 +263,7 @@
       else if (i === pickedIdx) el.classList.add("wrong");
       else el.classList.add("dim");
     });
+    screenEl.querySelector(".bar").setAttribute("aria-valuenow", String(game.idx + 1));
     screenEl.querySelector(".bar i").style.width = ((game.idx + 1) / game.queue.length) * 100 + "%";
     if (game.mode === "challenge") {
       const chip = screenEl.querySelector(".score-chip");
@@ -237,27 +271,27 @@
     }
 
     const last = game.idx === game.queue.length - 1;
-    const fb = document.createElement("div");
-    fb.className = "feedback " + (ok ? "ok" : "no");
+    const fb = document.getElementById("feedback-content");
+    const isSample = game.mode === "sample";
+    fb.className = "quiz-feedback " + (ok ? "ok" : "no");
     fb.innerHTML =
-      '<div class="fb-head ' + (ok ? "ok" : "no") + '"><span class="ico">' + (ok ? "✓" : "✕") + "</span>" +
-        (ok ? "정답!" : "아쉬워요") + "</div>" +
-      '<div class="fb-answer">' + esc(q.en) +
-        "<small>" + esc(q.ko) + "</small>" +
-      "</div>" +
-      '<div class="fb-ex"><b>예문</b>' + esc(q.ex_en) + "<br>" + esc(q.ex_ko) + "</div>" +
-      '<a class="fb-link" href="' + q.yt + '" target="_blank" rel="noopener">' + q.epNo + "회 쇼츠로 보기 ↗</a>" +
-      '<div class="fb-next">' +
-        (last
-          ? '<button class="btn btn-primary" id="to-result">결과 보기</button>'
-          : '<button class="btn btn-primary" id="next-q">다음 문제</button>') +
-      "</div>";
-    document.getElementById("fb-slot").appendChild(fb);
-    fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-    const btn = document.getElementById(last ? "to-result" : "next-q");
+      '<div class="fb-summary"><strong>' + (ok ? '✓ 정답!' : '✕ 정답은') + '</strong> <b>' + esc(q.en) + '</b>' +
+      (game.streak >= 2 ? '<span class="combo">' + game.streak + '연속</span>' : '') + '</div>' +
+      strength(q.stage) +
+      '<div class="quiz-dock"><button class="btn btn-primary" id="next-action">' +
+        (isSample ? SAMPLE.no + '회 3문제 풀기' : last ? '결과 보기' : '다음 문제') + ' <span aria-hidden="true">→</span></button></div>' +
+      '<details class="answer-details"><summary>예문과 쇼츠 보기</summary><p>' + esc(q.ex_en) + '<br>' +
+        esc(q.ex_ko) + '</p><a class="fb-link" href="' + esc(q.yt) + '" target="_blank" rel="noopener">' +
+        q.epNo + '회 쇼츠 보기 ↗</a></details>';
+    document.getElementById("answer-status").textContent = (ok ? "정답입니다. " : "정답은 ") + q.en + ". 강도 " + q.stage + "단계.";
+    const btn = document.getElementById("next-action");
+    // Some older Safari versions ignore preventScroll on focus; keep the prompt in view.
+    const y = window.scrollY;
+    focusHeading(btn);
+    if (window.scrollY !== y) window.scrollTo(0, y);
     btn.addEventListener("click", function () {
-      if (last) renderResult();
+      if (isSample) startEpisode(SAMPLE.no);
+      else if (last) renderResult();
       else { game.idx++; renderQuiz(); }
     });
   }
@@ -281,7 +315,7 @@
       head = "완벽해요! 찢었어요 ✨";
       sub = total === 3 ? "세 단계를 정확히 갈랐어요. 이 표현은 이제 내 것." : "10문제 전부 정답! 원어민 감각 그대로예요.";
       stars = "★★★";
-    } else if (pct >= 70) {
+    } else if ((total === 3 && score === 2) || pct >= 70) {
       head = "좋아요, 거의 다 왔어요";
       sub = total === 3 ? "한 문제만 다시 보면 3/3이에요." : "헷갈린 표현만 한 번 더 보면 완벽해집니다.";
       stars = "★★☆";
@@ -319,8 +353,10 @@
         '<button class="btn btn-ghost" id="to-home2" style="justify-content:center">홈으로</button>' +
       "</div>";
 
+    screenEl.dataset.view = "result";
+    const rep = (game.log.find(function (l) { return l.ok; }) || game.log[0]).q;
     screenEl.innerHTML =
-      '<div class="result fade">' +
+      '<div class="result fade' + (score === total ? ' result-perfect' : '') + '">' +
         '<div class="ring">' +
           '<svg viewBox="0 0 148 148" aria-hidden="true">' +
             '<circle class="track" cx="74" cy="74" r="64"></circle>' +
@@ -329,12 +365,17 @@
           '<div class="ring-num">' + score + "<small>/" + total + "</small></div>" +
         "</div>" +
         '<div class="stars" aria-hidden="true">' + stars + "</div>" +
-        "<h2>" + head + "</h2>" +
+        '<h2 id="result-title" tabindex="-1">' + head + "</h2>" +
         '<p class="sub">' + (game.mode === "episode" ? game.emoji + " " + game.epNo + "회 · " + esc(game.topic) + "<br>" : "") + sub + "</p>" +
+        '<div class="share-strip"><div><strong>내 결과 카드</strong><small>' + esc(rep.en) + '</small></div>' +
+          '<button class="btn btn-ghost" id="share-card" disabled>이미지 준비 중</button></div>' +
+          '<p class="share-status" id="share-status" role="status"></p>' +
         reviewHTML +
         actions +
       "</div>";
 
+    focusHeading(document.getElementById("result-title"));
+    setupShare(rep, score, total, game.mode === "episode" ? game.epNo + "회 · " + game.topic : "랜덤 10문제 챌린지");
     const val = screenEl.querySelector(".ring .val");
     requestAnimationFrame(function () {
       val.style.strokeDashoffset = String(circ * (1 - score / total));
@@ -357,9 +398,100 @@
     scrollTop();
   }
 
+  /* ---------- 결과 카드: 저장과 공유 모두 같은 PNG ---------- */
+  function canvasWrap(ctx, str, width, max) {
+    const words = str.trim().split(/\s+/);
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? line + " " + word : word;
+      if (line && ctx.measureText(candidate).width > width) { lines.push(line); line = word; }
+      else line = candidate;
+    }
+    if (line) lines.push(line);
+    if (lines.length > max) {
+      lines.length = max;
+      lines[max - 1] += "…";
+    }
+    return lines;
+  }
+  async function resultImage(rep, score, total, label) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    const art = new Image();
+    art.src = rep.img;
+    const waits = [art.decode ? art.decode() : Promise.resolve()];
+    if (document.fonts) waits.push(document.fonts.ready);
+    await Promise.race([Promise.allSettled(waits), new Promise(function (r) { setTimeout(r, 1800); })]);
+    ctx.fillStyle = "#fff5e8"; ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = "#ffd986"; ctx.fillRect(64, 64, 952, 562);
+    if (art.complete && art.naturalWidth) {
+      const k = Math.min(810 / art.naturalWidth, 510 / art.naturalHeight);
+      const w = art.naturalWidth * k, h = art.naturalHeight * k;
+      ctx.drawImage(art, (1080 - w) / 2, 90 + (510 - h) / 2, w, h);
+    }
+    ctx.fillStyle = "#ad3d1d"; ctx.font = '800 37px "Noto Sans KR", sans-serif';
+    ctx.fillText("그림영어 · 3단계 표현", 82, 704, 900);
+    ctx.fillStyle = "#2a1c17"; ctx.font = '900 120px "Noto Sans KR", sans-serif';
+    ctx.fillText(score + " / " + total, 80, 854);
+    ctx.font = '700 39px "Noto Sans KR", sans-serif';
+    ctx.fillText(label, 82, 923, 900);
+    ctx.font = '900 66px "Noto Sans KR", sans-serif';
+    canvasWrap(ctx, rep.en, 910, 2).forEach(function (line, i) { ctx.fillText(line, 82, 1026 + 71*i, 910); });
+    ctx.font = '600 36px "Noto Sans KR", sans-serif';
+    ctx.fillText(STAGES[rep.stage - 1] + " · " + rep.stage + "단계", 82, 1190, 900);
+    ctx.fillStyle = "#654c40"; ctx.font = '600 28px "Noto Sans KR", sans-serif';
+    ctx.fillText("@grim_eng_daily  ·  @GRIM_ENG", 82, 1276);
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) { if (blob) resolve(blob); else reject(new Error("빈 이미지")); }, "image/png");
+    });
+  }
+  async function setupShare(rep, score, total, label) {
+    const button = document.getElementById("share-card");
+    const status = document.getElementById("share-status");
+    let url = "", file;
+    try {
+      const blob = await resultImage(rep, score, total, label);
+      if (!button.isConnected) return;
+      url = URL.createObjectURL(blob);
+      if (typeof File === "function") file = new File([blob], "grim-english-result.png", { type: "image/png" });
+    } catch (_) {
+      if (button.isConnected) { button.textContent = "이미지 준비 실패"; status.textContent = "다시 풀면 이미지를 다시 만들 수 있어요."; }
+      return;
+    }
+    function showSave() {
+      if (!button.isConnected) return;
+      status.innerHTML = '<a download="grim-english-result.png" target="_blank" rel="noopener">PNG 저장</a> · <a target="_blank" rel="noopener">이미지 열기</a>';
+      status.querySelectorAll("a").forEach(function (link) { link.href = url; });
+      const im = document.createElement("img");
+      im.className = "share-preview"; im.src = url; im.alt = "점수와 대표 표현이 들어간 결과 카드";
+      status.appendChild(im);
+      button.textContent = "이미지 준비됨";
+      button.disabled = true;
+    }
+    let canShareFile = false;
+    try { canShareFile = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (_) {}
+    button.disabled = false;
+    button.textContent = canShareFile ? "공유하기" : "이미지 저장";
+    button.addEventListener("click", async function () {
+      if (canShareFile) {
+        try { await navigator.share({ files: [file], title: "그림영어 퀴즈 결과" }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      showSave();
+    });
+    // Revoke on leaving the result view, not while an iPhone save menu is open.
+    const obs = new MutationObserver(function () {
+      if (!button.isConnected) { obs.disconnect(); setTimeout(function () { URL.revokeObjectURL(url); }, 30000); }
+    });
+    obs.observe(screenEl, { childList: true });
+  }
+
   /* ---------- 이동 ---------- */
   function goHome() {
     setHash("");
+    focusNext = true;
     game = null;
     renderHome();
   }
@@ -367,7 +499,7 @@
   function routeFromHash() {
     const h = (location.hash || "").replace("#", "");
     const m = h.match(/^ep(\d{1,2})$/);
-    if (m) { startEpisode(Number(m[1])); return true; }
+    if (m && epByNo(Number(m[1]))) { startEpisode(Number(m[1])); return true; }
     if (h === "challenge") { startChallenge(); return true; }
     return false;
   }
