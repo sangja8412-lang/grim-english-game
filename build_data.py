@@ -315,7 +315,8 @@ for e in eps:
         md.append(f"   - {x['ex_en']} ({x['ex_ko']})")
     md.append("")
 if os.path.isdir(doc_dir):
-    with open(os.path.join(doc_dir, f"그림영어_{span}회_표현정리.md"), "w", encoding="utf-8") as f:
+    doc_name = f"그림영어_{min(nos)}-{max(nos)}회_표현정리.md" if len(eps) > 1 else f"그림영어_{nos[0]}회_표현정리.md"
+    with open(os.path.join(doc_dir, doc_name), "w", encoding="utf-8") as f:
         f.write("\n".join(md))
 
 print("episodes", len(eps), "items", len(items))
