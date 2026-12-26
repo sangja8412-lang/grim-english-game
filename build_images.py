@@ -31,7 +31,21 @@ SRC = {
     19: ("cut", "/workspace/work/grim19/cut%d_stage%d.png"),
     20: ("cut", "/workspace/work/grim20/cut%d_stage%d.png"),
     21: ("cut", "/workspace/work/grim21/cut%d_stage%d.png"),
+    22: ("cut", "/workspace/work/grim22/cut%d_stage%d.png"),
+    23: ("cut", "/workspace/work/grim23/cut%d_stage%d.png"),
+    24: ("cut", "/workspace/work/grim24/cut%d_stage%d.png"),
+    25: ("cut", "/workspace/work/grim25/cut%d_stage%d.png"),
+    26: ("cut", "/workspace/work/grim26/cut%d_stage%d.png"),
+    27: ("cut", "/workspace/work/grim27/cut%d_stage%d.png"),
+    28: ("cut", "/workspace/work/grim28/cut%d_stage%d.png"),
+    29: ("cut", "/workspace/work/grim29/cut%d_stage%d.png"),
+    30: ("cut", "/workspace/work/grim30/cut%d_stage%d.png"),
+    31: ("cut", "/workspace/work/grim31/cut%d_stage%d.png"),
+    32: ("cut", "/workspace/work/grim32/cut%d_stage%d.png"),
 }
+
+# 이미 있는 삽화는 덮어쓰지 않는다(1~21회 원본 보존, 22회 이후만 새로 생성). --force로 전체 재생성.
+FORCE = "--force" in sys.argv
 
 
 def square(im, top_frac=0.0):
@@ -53,6 +67,9 @@ def four_five(im, top_frac=0.02):
 
 for ep, (kind, pat) in SRC.items():
     for s in (1, 2, 3):
+        out_path = os.path.join(OUT, f"e{ep:02d}-{s}.jpg")
+        if os.path.exists(out_path) and not FORCE:
+            continue
         path = pat % (s,) if kind == "frame" else pat % (s + 1, s)
         if not os.path.exists(path):
             print("MISSING", path); sys.exit(1)
@@ -82,4 +99,4 @@ for i, f in enumerate(files):
     sheet.paste(im, (x, y))
     d.text((x + 3, y + cell + 1), f[:-4], fill="black")
 sheet.save("/workspace/tmp/game_montage.jpg", quality=80)
-print("ok", len(files))
+print("ok", len(files), "files")

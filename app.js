@@ -8,6 +8,16 @@
   EPS.forEach(function (e) {
     e.expressions.forEach(function (x) { ALL.push(Object.assign({ topic: e.topic, emoji: e.emoji, epNo: e.no, yt: e.yt }, x)); });
   });
+  // 회차 수·표현 수·최신 회차·순환 순서는 data.js에서 자동 계산한다.
+  const EP_COUNT = EPS.length;
+  const ITEM_COUNT = ALL.length;
+  const NOS = EPS.map(function (e) { return e.no; }).sort(function (a, b) { return a - b; });
+  const LATEST = EPS.reduce(function (a, e) { return e.no > a.no ? e : a; }, EPS[0]);
+  function nextEpisodeNo(no) {
+    const i = NOS.indexOf(no);
+    if (i < 0) return NOS[0];
+    return NOS[(i + 1) % NOS.length];
+  }
 
   const screenEl = document.getElementById("screen");
   const STORE_KEY = "grim-english-game-v1";
@@ -47,11 +57,22 @@
   /* ---------- 문제 만들기 ---------- */
   // 같은 단계(1·2·3)의 다른 회차 표현을 오답으로 → 강도 비교가 핵심
   function makeOptions(item) {
-    const pool = ALL.filter(function (x) {
-      return x.stage === item.stage && x.en !== item.en && x.ep !== item.ep;
-    });
-    const fallback = ALL.filter(function (x) { return x.en !== item.en; });
-    const picks = shuffle(pool.length >= 3 ? pool : fallback).slice(0, 3);
+    const used = {};
+    used[item.en] = true;
+    function addUnique(list, out, max) {
+      for (let i = 0; i < list.length && out.length < max; i++) {
+        const x = list[i];
+        if (used[x.en]) continue;
+        used[x.en] = true;
+        out.push(x);
+      }
+    }
+    // 같은 단계(1·2·3)의 다른 회차 표현을 오답으로 → 강도 비교가 핵심
+    const pool = ALL.filter(function (x) { return x.stage === item.stage && x.ep !== item.ep; });
+    const fallback = ALL.filter(function (x) { return x.ep !== item.ep; });
+    const picks = [];
+    addUnique(shuffle(pool), picks, 3);
+    if (picks.length < 3) addUnique(shuffle(fallback), picks, 3);
     return shuffle([item].concat(picks)).map(function (x) {
       return { en: x.en, correct: x.en === item.en };
     });
@@ -125,7 +146,7 @@
     const art = SAMPLE.expressions.map(function (x) {
       return '<img src="' + esc(x.img) + '" alt="" width="116" height="116" decoding="async" />';
     }).join("");
-    const latest = EPS[EPS.length - 1];
+    const latest = LATEST;
     const tiles = EPS.slice().sort(function (a, b) { return b.no - a.no; }).map(function (e) {
       const got = store.eps[e.no];
       const done = typeof got === "number";
@@ -150,8 +171,8 @@
           '<p>그림 한 장 보고, 이 상황에 딱 맞는 영어를 골라보세요.</p>' +
           '<button class="btn btn-primary" id="go-sample">한 문제 맛보기 <span aria-hidden="true">→</span></button>' +
         '</section>' +
-        '<section class="learning-summary" aria-label="학습 기록"><strong>완료 ' + solved + '/21회</strong>' +
-          '<span>새 기록에서 풀어본 표현 ' + seen + '/63</span><progress value="' + seen + '" max="63" aria-label="새 기록에서 풀어본 표현"></progress></section>' +
+        '<section class="learning-summary" aria-label="학습 기록"><strong>완료 ' + solved + '/' + EP_COUNT + '회</strong>' +
+          '<span>새 기록에서 풀어본 표현 ' + seen + '/' + ITEM_COUNT + '</span><progress value="' + seen + '" max="' + ITEM_COUNT + '" aria-label="새 기록에서 풀어본 표현"></progress></section>' +
 
         '<section class="cta">' +
           '<button class="btn btn-primary" id="go-challenge">' +
@@ -339,11 +360,12 @@
         }).join("") + "</ul></div>"
       : '<div class="perfect">틀린 문제가 없어요. 이 회차 표현을 그대로 말해 보세요 — 입에 붙는 순간 진짜 내 표현이 됩니다.</div>';
 
+    const nextNo = game.mode === "episode" ? nextEpisodeNo(game.epNo) : null;
     const actions =
       '<div class="btn-row">' +
         (game.mode === "episode"
           ? '<button class="btn btn-primary" id="again">이 회차 다시</button>' +
-            '<button class="btn btn-ghost" id="next-ep">' + (game.epNo < 21 ? (game.epNo + 1) + "회 풀기" : "1회 풀기") + "</button>"
+            '<button class="btn btn-ghost" id="next-ep">' + nextNo + "회 풀기</button>"
           : '<button class="btn btn-primary" id="again">한 번 더</button>' +
             '<button class="btn btn-ghost" id="to-home">회차 고르기</button>') +
       "</div>" +
@@ -388,8 +410,7 @@
     });
     const nextEp = document.getElementById("next-ep");
     if (nextEp) nextEp.addEventListener("click", function () {
-      const n = game.epNo < 21 ? game.epNo + 1 : 1;
-      startEpisode(n);
+      startEpisode(nextNo);
     });
     ["to-home", "to-home2"].forEach(function (id) {
       const b = document.getElementById(id);
@@ -498,7 +519,7 @@
 
   function routeFromHash() {
     const h = (location.hash || "").replace("#", "");
-    const m = h.match(/^ep(\d{1,2})$/);
+    const m = h.match(/^ep(\d{1,3})$/);
     if (m && epByNo(Number(m[1]))) { startEpisode(Number(m[1])); return true; }
     if (h === "challenge") { startChallenge(); return true; }
     return false;

@@ -1,4 +1,4 @@
-// 그림영어 쇼츠 1~21회 · 63개 표현 (2026-12-13 생성)
+// 그림영어 쇼츠 1~32회 · 96개 표현 (2026-12-27 갱신)
 window.GAME_DATA = {
  "channel": "https://www.youtube.com/@GRIM_ENG",
  "instagram": "https://www.instagram.com/grim_eng_daily/",
@@ -735,6 +735,391 @@ window.GAME_DATA = {
      "ex_en": "The weather is terrible, so I have to call it off.",
      "ex_ko": "날씨가 너무 안 좋아서 약속을 완전히 취소해야겠어.",
      "img": "img/e21-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 22,
+   "topic": "불면",
+   "emoji": "🌙",
+   "yt": "https://youtube.com/shorts/kL_d_zRgbIA",
+   "expressions": [
+    {
+     "ep": 22,
+     "stage": 1,
+     "en": "I can't sleep.",
+     "ko": "잠이 안 와요 — 누워도 잠이 안 올 때",
+     "ex_en": "I drank coffee too late. I can't sleep.",
+     "ex_ko": "커피를 너무 늦게 마셨더니 잠이 안 와.",
+     "img": "img/e22-1.jpg"
+    },
+    {
+     "ep": 22,
+     "stage": 2,
+     "en": "I'm tossing and turning.",
+     "ko": "뒤척이고 있어요 — 자려고 뒤척이는 밤에",
+     "ex_en": "I'm still tossing and turning at 2 a.m.",
+     "ex_ko": "새벽 2시인데 아직도 뒤척이고 있어.",
+     "img": "img/e22-2.jpg"
+    },
+    {
+     "ep": 22,
+     "stage": 3,
+     "en": "I didn't sleep a wink!",
+     "ko": "한숨도 못 잤어요! — 밤새 뜬눈으로 지새운 아침",
+     "ex_en": "The baby cried all night. I didn't sleep a wink!",
+     "ex_ko": "아기가 밤새 울어서 한숨도 못 잤어!",
+     "img": "img/e22-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 23,
+   "topic": "길 막힘",
+   "emoji": "🚗",
+   "yt": "https://youtube.com/shorts/dsCYUhKy0OE",
+   "expressions": [
+    {
+     "ep": 23,
+     "stage": 1,
+     "en": "Traffic is a bit slow.",
+     "ko": "차가 살짝 밀려요 — 앞차가 조금씩 밀릴 때",
+     "ex_en": "Traffic is a bit slow, so I might be ten minutes late.",
+     "ex_ko": "차가 좀 밀려서 10분쯤 늦을 것 같아.",
+     "img": "img/e23-1.jpg"
+    },
+    {
+     "ep": 23,
+     "stage": 2,
+     "en": "Traffic is backed up.",
+     "ko": "도로가 줄줄이 막혔어요 — 차들이 끝없이 늘어설 때",
+     "ex_en": "Traffic is backed up on the highway this morning.",
+     "ex_ko": "오늘 아침 고속도로가 줄줄이 막혀 있어.",
+     "img": "img/e23-2.jpg"
+    },
+    {
+     "ep": 23,
+     "stage": 3,
+     "en": "I'm stuck in bumper-to-bumper traffic!",
+     "ko": "앞뒤 꽉 막혀 꼼짝 못 해요! — 차가 빼곡히 붙어 꼼짝도 못 할 때",
+     "ex_en": "I'm stuck in bumper-to-bumper traffic—I'll call you later.",
+     "ex_ko": "앞뒤 꽉 막혀서 꼼짝도 못 해. 이따 전화할게.",
+     "img": "img/e23-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 24,
+   "topic": "길 잃음",
+   "emoji": "🧭",
+   "yt": "https://youtube.com/shorts/cbY2ahUszoc",
+   "expressions": [
+    {
+     "ep": 24,
+     "stage": 1,
+     "en": "I think I took a wrong turn.",
+     "ko": "길을 잘못 든 것 같아요 — 지도랑 길이 자꾸 안 맞을 때",
+     "ex_en": "I think I took a wrong turn back there. Let me check the map.",
+     "ex_ko": "아까 거기서 길을 잘못 든 것 같아. 지도 좀 볼게.",
+     "img": "img/e24-1.jpg"
+    },
+    {
+     "ep": 24,
+     "stage": 2,
+     "en": "I'm completely lost.",
+     "ko": "완전히 길을 잃었어요 — 아무리 둘러봐도 모르는 동네일 때",
+     "ex_en": "I'm completely lost. Could you show me where I am on the map?",
+     "ex_ko": "완전히 길을 잃었어요. 지도에서 제가 어딘지 알려주실 수 있나요?",
+     "img": "img/e24-2.jpg"
+    },
+    {
+     "ep": 24,
+     "stage": 3,
+     "en": "I have no idea where I am!",
+     "ko": "내가 어딘지 전혀 몰라요! — 낯선 동네 한복판에 섰을 때",
+     "ex_en": "My phone is dead, and I have no idea where I am!",
+     "ex_ko": "폰 배가 나갔는데 내가 어딘지 전혀 몰라!",
+     "img": "img/e24-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 25,
+   "topic": "민망함",
+   "emoji": "😳",
+   "yt": "https://youtube.com/shorts/ZGMTH5zy1hA",
+   "expressions": [
+    {
+     "ep": 25,
+     "stage": 1,
+     "en": "I'm a bit embarrassed.",
+     "ko": "조금 민망해요 — 물컵을 살짝 엎질렀을 때",
+     "ex_en": "I knocked over my water glass at lunch. I'm a bit embarrassed.",
+     "ex_ko": "점심에 물컵을 엎질러서 조금 민망해.",
+     "img": "img/e25-1.jpg"
+    },
+    {
+     "ep": 25,
+     "stage": 2,
+     "en": "I'm mortified!",
+     "ko": "완전히 창피해요 — 얼굴이 새빨개질 때",
+     "ex_en": "I called my boss \"mom\" by mistake. I'm mortified!",
+     "ex_ko": "실수로 상사를 \"엄마\"라고 불렀어. 완전히 창피해!",
+     "img": "img/e25-2.jpg"
+    },
+    {
+     "ep": 25,
+     "stage": 3,
+     "en": "I wanted to crawl into a hole!",
+     "ko": "쥐구멍에 숨고 싶어요! — 사람들 앞에서 크게 실수했을 때",
+     "ex_en": "Everyone laughed when I tripped on stage. I wanted to crawl into a hole!",
+     "ex_ko": "무대에서 넘어졌을 때 다들 웃어서 쥐구멍에 숨고 싶었어!",
+     "img": "img/e25-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 26,
+   "topic": "깜빡함",
+   "emoji": "🤯",
+   "yt": "https://youtube.com/shorts/IIlWPjmEaPI",
+   "expressions": [
+    {
+     "ep": 26,
+     "stage": 1,
+     "en": "It slipped my mind.",
+     "ko": "깜빡했어요 — 약속을 살짝 잊었을 때",
+     "ex_en": "I'm sorry I missed your call. It slipped my mind.",
+     "ex_ko": "전화한 걸 놓쳐서 미안해. 깜빡하고 있었어.",
+     "img": "img/e26-1.jpg"
+    },
+    {
+     "ep": 26,
+     "stage": 2,
+     "en": "I completely forgot!",
+     "ko": "완전히 잊어버렸어요! — 중요한 걸 통째로 잊었을 때",
+     "ex_en": "I completely forgot to bring my laptop charger!",
+     "ex_ko": "노트북 충전기를 가져오는 걸 완전히 잊어버렸어!",
+     "img": "img/e26-2.jpg"
+    },
+    {
+     "ep": 26,
+     "stage": 3,
+     "en": "My mind went completely blank!",
+     "ko": "머리가 하얘졌어요! — 말하려는데 생각이 안 날 때",
+     "ex_en": "When they asked me the question, my mind went completely blank!",
+     "ex_ko": "질문을 받았는데 머리가 완전히 하얘졌어!",
+     "img": "img/e26-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 27,
+   "topic": "배고픔",
+   "emoji": "🍚",
+   "yt": "https://youtube.com/shorts/WXRmRK1KaxE",
+   "expressions": [
+    {
+     "ep": 27,
+     "stage": 1,
+     "en": "I'm a bit hungry.",
+     "ko": "살짝 출출해요 — 간식 생각이 슬슬 날 때",
+     "ex_en": "Is there anything to snack on? I'm a bit hungry.",
+     "ex_ko": "먹을 거 뭐 없어? 살짝 출출해.",
+     "img": "img/e27-1.jpg"
+    },
+    {
+     "ep": 27,
+     "stage": 2,
+     "en": "I'm starving!",
+     "ko": "배가 등에 붙었어요! — 밥 시간이 한참 지났을 때",
+     "ex_en": "We skipped lunch. I'm starving!",
+     "ex_ko": "점심을 걸렀더니 배가 등에 붙은 것 같아!",
+     "img": "img/e27-2.jpg"
+    },
+    {
+     "ep": 27,
+     "stage": 3,
+     "en": "I could eat a horse!",
+     "ko": "뭐든 다 먹을 수 있을 것 같아요! — 배고파서 아무거나 다 먹을 수 있을 때",
+     "ex_en": "I could eat a horse! Let's order something right now.",
+     "ex_ko": "아무거나 다 먹을 것 같아! 지금 바로 뭐 좀 시키자.",
+     "img": "img/e27-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 28,
+   "topic": "심심함",
+   "emoji": "🥱",
+   "yt": "https://youtube.com/shorts/lF-1lvmx9KU",
+   "expressions": [
+    {
+     "ep": 28,
+     "stage": 1,
+     "en": "I'm a bit bored.",
+     "ko": "살짝 심심해요 — 할 일이 없어 슬슬 지겨워질 때",
+     "ex_en": "There's nothing to do at home. I'm a bit bored.",
+     "ex_ko": "집에 할 게 없어서 살짝 심심해.",
+     "img": "img/e28-1.jpg"
+    },
+    {
+     "ep": 28,
+     "stage": 2,
+     "en": "I'm bored out of my mind.",
+     "ko": "심심해서 미칠 것 같아요! — 아무것도 손에 안 잡힐 때",
+     "ex_en": "It's been raining all day, and I'm bored out of my mind.",
+     "ex_ko": "하루 종일 비가 와서 심심해서 미칠 것 같아.",
+     "img": "img/e28-2.jpg"
+    },
+    {
+     "ep": 28,
+     "stage": 3,
+     "en": "I'm dying of boredom!",
+     "ko": "심심해서 죽겠어요! — 심심함이 극에 달했을 때",
+     "ex_en": "There's no Wi-Fi at the cabin. I'm dying of boredom!",
+     "ex_ko": "숙소에 와이파이도 안 터져. 심심해서 죽겠어!",
+     "img": "img/e28-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 29,
+   "topic": "설렘",
+   "emoji": "✨",
+   "yt": "https://youtube.com/shorts/7zLS1qQQk3Y",
+   "expressions": [
+    {
+     "ep": 29,
+     "stage": 1,
+     "en": "I'm looking forward to it.",
+     "ko": "기대돼요 — 다음 날이 살짝 설레어질 때",
+     "ex_en": "We're going to Jeju next week. I'm looking forward to it.",
+     "ex_ko": "다음 주에 제주에 가. 기대돼.",
+     "img": "img/e29-1.jpg"
+    },
+    {
+     "ep": 29,
+     "stage": 2,
+     "en": "I can't wait!",
+     "ko": "진짜 기대돼서 못 참겠어요! — 생각만 해도 들뜰 때",
+     "ex_en": "The new game comes out tomorrow. I can't wait!",
+     "ex_ko": "새 게임이 내일 나온대. 진짜 기대돼서 못 참겠어!",
+     "img": "img/e29-2.jpg"
+    },
+    {
+     "ep": 29,
+     "stage": 3,
+     "en": "I'm counting down the days!",
+     "ko": "손꼽아 기다려요! — 크리스마스처럼 날짜를 세며 기다릴 때",
+     "ex_en": "Only three days left until the concert. I'm counting down the days!",
+     "ex_ko": "콘서트까지 사흘 남았어. 손꼽아 기다리고 있어!",
+     "img": "img/e29-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 30,
+   "topic": "멘붕",
+   "emoji": "🤯",
+   "yt": "https://youtube.com/shorts/PwGRatwYCDI",
+   "expressions": [
+    {
+     "ep": 30,
+     "stage": 1,
+     "en": "I'm a bit confused.",
+     "ko": "살짝 헷갈려요 — 뭔가 좀 헷갈릴 때",
+     "ex_en": "Can you explain that again? I'm a bit confused.",
+     "ex_ko": "다시 한번 설명해 줄래? 살짝 헷갈려.",
+     "img": "img/e30-1.jpg"
+    },
+    {
+     "ep": 30,
+     "stage": 2,
+     "en": "None of this makes sense.",
+     "ko": "이해가 하나도 안 돼요! — 말이 도무지 통하지 않을 때",
+     "ex_en": "None of this makes sense. Can you show me an example?",
+     "ex_ko": "이게 하나도 이해가 안 돼. 예시를 하나 보여 줄래?",
+     "img": "img/e30-2.jpg"
+    },
+    {
+     "ep": 30,
+     "stage": 3,
+     "en": "It went right over my head!",
+     "ko": "하나도 못 알아들었어요! — 머리 위로 그냥 지나가 버릴 때",
+     "ex_en": "He explained it too fast, so it went right over my head!",
+     "ex_ko": "너무 빨리 설명해서 하나도 못 알아들었어!",
+     "img": "img/e30-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 31,
+   "topic": "걱정",
+   "emoji": "😰",
+   "yt": "https://youtube.com/shorts/8wSSV2MQ9Pk",
+   "expressions": [
+    {
+     "ep": 31,
+     "stage": 1,
+     "en": "I'm a bit worried.",
+     "ko": "살짝 걱정돼요 — 마음이 살짝 조마조마할 때",
+     "ex_en": "The test results come out tomorrow, so I'm a bit worried.",
+     "ex_ko": "검사 결과가 내일 나와서 살짝 걱정돼.",
+     "img": "img/e31-1.jpg"
+    },
+    {
+     "ep": 31,
+     "stage": 2,
+     "en": "It's weighing on my mind.",
+     "ko": "계속 마음에 걸려요! — 신경 쓰이고 스트레스받을 때",
+     "ex_en": "I haven't heard back from the company. It's weighing on my mind.",
+     "ex_ko": "회사에서 아직 연락이 없어. 계속 마음에 걸려.",
+     "img": "img/e31-2.jpg"
+    },
+    {
+     "ep": 31,
+     "stage": 3,
+     "en": "I'm worried sick!",
+     "ko": "걱정돼서 병날 것 같아요! — 너무 걱정돼 몸이 아플 지경일 때",
+     "ex_en": "My son hasn't come home yet and his phone is off. I'm worried sick!",
+     "ex_ko": "아들이 아직 안 들어오고 폰도 꺼져 있어. 걱정돼서 병날 것 같아!",
+     "img": "img/e31-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 32,
+   "topic": "부러움",
+   "emoji": "💚",
+   "yt": "https://youtube.com/shorts/MkH281k9hnY",
+   "expressions": [
+    {
+     "ep": 32,
+     "stage": 1,
+     "en": "Lucky you!",
+     "ko": "운 좋겠다! — 가볍게 부러울 때 툭 던지는 한마디",
+     "ex_en": "You won free tickets? Lucky you!",
+     "ex_ko": "공짜 표에 당첨됐다고? 운 좋겠다!",
+     "img": "img/e32-1.jpg"
+    },
+    {
+     "ep": 32,
+     "stage": 2,
+     "en": "I'm so jealous!",
+     "ko": "진심으로 완전 부러워! — 진심으로 꽤 부러울 때 쓰는 표현",
+     "ex_en": "You're going to Paris next week? I'm so jealous!",
+     "ex_ko": "다음 주에 파리에 간다고? 진심으로 완전 부러워!",
+     "img": "img/e32-2.jpg"
+    },
+    {
+     "ep": 32,
+     "stage": 3,
+     "en": "I'm green with envy!",
+     "ko": "배 아플 만큼 부러워! — 질투 날 만큼 엄청 부러울 때",
+     "ex_en": "He got promoted twice in one year. I'm green with envy!",
+     "ex_ko": "그는 1년에 두 번 승진했어. 배 아플 만큼 부러워!",
+     "img": "img/e32-3.jpg"
     }
    ]
   }
