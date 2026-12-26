@@ -18,6 +18,21 @@
     if (i < 0) return NOS[0];
     return NOS[(i + 1) % NOS.length];
   }
+  // 제목·설명·OG·푸터의 회차 수·표현 수도 data.js만 바꾸면 맞춰지도록 동기화한다.
+  function syncCountTexts() {
+    if (!NOS.length) return;
+    const span = NOS.length > 1 ? NOS[0] + "~" + NOS[NOS.length - 1] : String(NOS[0]);
+    document.title = "그림영어 3단계 게임 · 쇼츠 " + ITEM_COUNT + "개 표현 복습";
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", "그림영어 쇼츠 " + span + "회, " + ITEM_COUNT + "개 영어 표현을 그림 퀴즈로 복습하는 미니게임.");
+    const og = document.querySelector('meta[property="og:description"]');
+    if (og) og.setAttribute("content", "그림만 보고 원어민 표현 3단계를 맞혀 보세요. " + EP_COUNT + "회 · " + ITEM_COUNT + "개 표현.");
+    const epText = document.querySelector('[data-count="episodes"]');
+    if (epText) epText.textContent = "그림영어 쇼츠 " + span + "회";
+    const itemText = document.querySelector('[data-count="expressions"]');
+    if (itemText) itemText.textContent = ITEM_COUNT + "개 표현";
+  }
+  syncCountTexts();
 
   const screenEl = document.getElementById("screen");
   const STORE_KEY = "grim-english-game-v1";
