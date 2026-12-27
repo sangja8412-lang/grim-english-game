@@ -51,6 +51,109 @@
   }
   let store = loadState();
 
+  /* ---------- 효과음 (Web Audio API · 외부 파일 없음) ---------- */
+  // 정답: 밝은 2음 상승(C5→E5) / 오답: 부드러운 낮은 2음(E3→C#3) / 만점: 3음 상승 아르페지오(E5→G5→C6)
+  const SFX_KEY = "grim-english-game-sfx";
+  let sfxOn = true;
+  try { sfxOn = localStorage.getItem(SFX_KEY) !== "off"; } catch (e) {}
+  let audioCtx = null;
+  let audioUnlocked = false;
+
+  function getAudioCtx() {
+    if (audioCtx) return audioCtx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+  // iOS Safari는 사용자 제스처 안에서 컨텍스트를 만들고 resume() + 무음 재생까지 해야 소리가 열린다.
+  function unlockAudio() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    if (ctx.state === "running" && audioUnlocked) return;
+    if (ctx.state === "suspended") {
+      try { const p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    if (!audioUnlocked) {
+      audioUnlocked = true;
+      try {
+        const src = ctx.createBufferSource();
+        src.buffer = ctx.createBuffer(1, 1, 22050);
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+  }
+  ["pointerdown", "touchstart", "click", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, unlockAudio, { passive: true, capture: true });
+  });
+
+  function chimeWave(ctx) {
+    // 밝고 둥근 차임 음색: 1·2·3·4배음을 옅게 섞은 주기파 (미지원 시 삼각파로 대체)
+    try {
+      const real = new Float32Array(5);
+      const imag = new Float32Array([0, 1, 0.3, 0.12, 0.04]);
+      return ctx.createPeriodicWave(real, imag);
+    } catch (e) { return null; }
+  }
+  function playNote(ctx, freq, at, dur, peak, timbre) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    if (timbre === "chime") {
+      const w = chimeWave(ctx);
+      if (w) osc.setPeriodicWave(w); else osc.type = "triangle";
+    } else {
+      osc.type = timbre || "sine";
+    }
+    osc.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak, at + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + dur + 0.03);
+  }
+  const SFX = {
+    correct: function (ctx, t) { // C5 → E5, 약 0.35s
+      playNote(ctx, 523.25, t, 0.16, 0.20, "chime");
+      playNote(ctx, 659.25, t + 0.095, 0.25, 0.22, "chime");
+    },
+    wrong: function (ctx, t) { // E3 → C#3, 약 0.30s · 낮고 부드러운 삼각파
+      playNote(ctx, 164.81, t, 0.16, 0.11, "triangle");
+      playNote(ctx, 138.59, t + 0.10, 0.20, 0.12, "triangle");
+    },
+    bonus: function (ctx, t) { // E5 → G5 → C6, 약 0.45s
+      playNote(ctx, 659.25, t, 0.16, 0.17, "chime");
+      playNote(ctx, 783.99, t + 0.10, 0.16, 0.18, "chime");
+      playNote(ctx, 1046.5, t + 0.20, 0.25, 0.20, "chime");
+    }
+  };
+  function playSfx(kind) {
+    if (!sfxOn) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      try { const p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    const fn = SFX[kind];
+    if (!fn) return;
+    try { fn(ctx, ctx.currentTime + 0.01); } catch (e) {}
+  }
+  const sfxBtn = document.getElementById("sfx-toggle");
+  function syncSfxButton() {
+    if (!sfxBtn) return;
+    sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+    sfxBtn.setAttribute("aria-label", sfxOn ? "효과음 끄기" : "효과음 켜기");
+    sfxBtn.title = sfxOn ? "효과음 켜짐" : "효과음 꺼짐";
+  }
+  syncSfxButton();
+  if (sfxBtn) sfxBtn.addEventListener("click", function () {
+    sfxOn = !sfxOn;
+    try { localStorage.setItem(SFX_KEY, sfxOn ? "on" : "off"); } catch (e) {}
+    syncSfxButton();
+  });
+
   /* ---------- 유틸 ---------- */
   function shuffle(a) {
     const r = a.slice();
@@ -283,6 +386,7 @@
     const q = game.queue[game.idx];
     const picked = game.options[pickedIdx];
     const ok = picked.correct;
+    playSfx(ok ? "correct" : "wrong");
     if (ok) game.correct++;
     game.streak = ok ? (game.streak || 0) + 1 : 0;
     if (game.mode !== "sample") {
@@ -338,6 +442,7 @@
     const score = game.correct;
     const pct = Math.round((score / total) * 100);
     const wrong = game.log.filter(function (l) { return !l.ok; });
+    if (pct === 100) playSfx("bonus");
 
     if (game.mode === "challenge") {
       if (score > store.best) { store.best = score; saveState(store); }

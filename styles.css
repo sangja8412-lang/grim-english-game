@@ -676,3 +676,29 @@ body{background:#f1dfc9}
 }
 [data-view="quiz"] + .pdf-banner { display: none; }
 [data-view="quiz"] + .pdf-banner + .foot { display: none; }
+
+/* 정답·오답·만점 효과음 토글 (2026-12-27) */
+.topbar .sns { min-height: 40px; }
+.sfx-toggle {
+  cursor: pointer; appearance: none; -webkit-appearance: none;
+  justify-content: center; padding: 6px 7px; font: inherit; color: var(--ink-2);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.sfx-toggle .sfx-ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
+.sfx-toggle .sfx-ico .wave { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sfx-toggle .sfx-ico-off { display: none; }
+.sfx-toggle[aria-pressed="false"] { color: var(--muted); background: var(--cream); border-color: #e4cdb6; }
+.sfx-toggle[aria-pressed="false"] .sfx-ico-on { display: none; }
+.sfx-toggle[aria-pressed="false"] .sfx-ico-off { display: inline-block; }
+.sfx-toggle:active { background: var(--cream); }
+/* 좁은 화면에서 새 버튼이 헤더 한 줄에 들어가도록 여백만 살짝 줄인다 (360px 대응) */
+@media (max-width: 380px) {
+  .topbar { padding: 5px 10px; gap: 8px; }
+  .socials { gap: 4px; }
+  .sns { padding: 6px 7px; }
+}
+/* 아주 좁은 화면(≤340px)은 채널 버튼을 아이콘만 남긴다 (aria-label 유지) */
+@media (max-width: 340px) {
+  .sns span { display: none; }
+  .sns svg { width: 16px; height: 16px; }
+}
