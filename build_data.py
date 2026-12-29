@@ -13,6 +13,8 @@ YT = {
     22: "kL_d_zRgbIA", 23: "dsCYUhKy0OE", 24: "cbY2ahUszoc", 25: "ZGMTH5zy1hA",
     26: "IIlWPjmEaPI", 27: "WXRmRK1KaxE", 28: "lF-1lvmx9KU", 29: "7zLS1qQQk3Y",
     30: "PwGRatwYCDI", 31: "8wSSV2MQ9Pk", 32: "MkH281k9hnY",
+    33: "5lEpwz6qGqs", 34: "gkx8DRwxp8E", 35: "JKyXkrFjA-w", 36: "VwT3eBQ48pA",
+    37: "Zk2TH6cVnDk", 38: "rW-Fc1_Ayu4",
 }
 
 EP = [
@@ -272,6 +274,54 @@ EP = [
         ("I'm green with envy!", "배 아플 만큼 부러워! — 질투 날 만큼 엄청 부러울 때",
          "He got promoted twice in one year. I'm green with envy!", "그는 1년에 두 번 승진했어. 배 아플 만큼 부러워!"),
     ]),
+    (33, "실망", "😞", [
+        ("I'm a bit let down.", "살짝 아쉬워! — 살짝 아쉬울 때 툭 던지는 한마디",
+         "I couldn't get tickets for the concert. I'm a bit let down.", "콘서트 표를 못 구했어. 살짝 아쉬워."),
+        ("That's a huge bummer.", "진짜 아쉽다! — 꽤 허탈하고 실망할 때 쓰는 표현",
+         "You can't make it to the trip? That's a huge bummer.", "여행 못 온다고? 진짜 아쉽다."),
+        ("I'm crushed!", "완전 멘탈 붕괴! — 마음 무너질 만큼 실망할 때",
+         "Our team lost in the final. I'm crushed!", "우리 팀이 결승에서 졌어. 완전 멘탈 붕괴야!"),
+    ]),
+    (34, "귀찮음", "😩", [
+        ("I'm feeling lazy.", "살짝 귀찮아! — 살짝 귀찮을 때 툭 던지는 한마디",
+         "I'm feeling lazy, so let's just order in.", "살짝 귀찮으니까 그냥 배달 시켜 먹자."),
+        ("I can't be bothered.", "진짜 하기 싫다! — 진짜 하기 싫을 때 쓰는 표현",
+         "I can't be bothered to cook tonight. Let's go out.", "오늘 저녁은 진짜 하기 싫어. 나가서 먹자."),
+        ("I'm glued to the couch!", "소파에 붙어 꼼짝 못 해! — 소파에 붙어 꼼짝 못 할 때",
+         "It's too cold to go out. I'm glued to the couch!", "나가기엔 너무 추워. 소파에 붙어 꼼짝 못 하겠어!"),
+    ]),
+    (35, "짠맛", "🧂", [
+        ("It's a bit salty.", "살짝 짭짤해! — 살짝 짭짤할 때 툭 던지는 한마디",
+         "\"How's the soup?\" \"It's a bit salty, but good.\"", "국물 어때? / 살짝 짭짤한데 맛있어."),
+        ("It's way too salty.", "진짜 너무 짜! — 진짜 너무 짤 때 쓰는 표현",
+         "I added too much salt. It's way too salty!", "소금을 너무 많이 넣었어. 진짜 너무 짜!"),
+        ("It's a salt bomb!", "완전 소금 폭탄이야! — 완전 소금 폭탄일 때",
+         "Don't add the sauce. It's a salt bomb!", "소스는 넣지 마. 완전 소금 폭탄이야!"),
+    ]),
+    (36, "바람", "💨", [
+        ("It's a bit breezy.", "살짝 선선해! — 살짝 부는 바람에 툭 던지는 한마디",
+         "It's a bit breezy by the river, so bring a jacket.", "강가라서 살짝 선선해. 겉옷 챙겨."),
+        ("It's really windy.", "바람이 꽤 세네! — 바람이 꽤 세게 불 때 쓰는 표현",
+         "Hold on to your hat. It's really windy today!", "모자 꼭 잡아. 오늘 바람이 꽤 세!"),
+        ("It's howling out here!", "날아갈 만큼 칼바람이야! — 칼바람이 휘몰아칠 때",
+         "Don't open that door. It's howling out here!", "그 문 열지 마. 날아갈 만큼 칼바람이야!"),
+    ]),
+    (37, "눈", "❄️", [
+        ("It's just flurries.", "살짝 눈발만 날려! — 살짝 눈발만 날릴 때 쓰는 표현",
+         "Don't worry, it's just flurries. The roads are fine.", "걱정 마, 살짝 눈발만 날려. 길은 괜찮아."),
+        ("It's piling up fast!", "눈이 금방 쌓이네! — 눈이 순식간에 쌓일 때 쓰는 표현",
+         "Look outside. It's piling up fast!", "밖 좀 봐. 눈이 금방 쌓이네!"),
+        ("It's a total whiteout!", "앞이 안 보이는 폭설이야! — 앞이 안 보이는 폭설일 때",
+         "I can't see the road. It's a total whiteout!", "도로가 안 보여. 앞이 안 보이는 폭설이야!"),
+    ]),
+    (38, "웃김", "😂", [
+        ("That's pretty funny.", "살짝 피식했어! — 살짝 피식했을 때 쓰는 표현",
+         "\"Did you see that dog video?\" \"Yeah, that's pretty funny.\"", "그 강아지 영상 봤어? / 응, 살짝 피식했어."),
+        ("That cracked me up!", "진짜 빵 터졌어! — 진짜 빵 터졌을 때 쓰는 표현",
+         "Did you see his face? That cracked me up!", "걔 표정 봤어? 진짜 빵 터졌어!"),
+        ("I'm dying laughing!", "웃겨서 숨 넘어갈 뻔! — 웃겨서 숨 넘어갈 뻔할 때",
+         "Stop, stop—I'm dying laughing!", "그만, 그만—웃겨서 숨 넘어갈 것 같아!"),
+    ]),
 ]
 
 eps = []
@@ -299,7 +349,7 @@ data = {"channel": "https://www.youtube.com/@GRIM_ENG", "instagram": "https://ww
 nos = [e["no"] for e in eps]
 span = f"{min(nos)}~{max(nos)}" if len(eps) > 1 else f"{nos[0]}"
 with open(os.path.join(root, "data.js"), "w", encoding="utf-8") as f:
-    f.write(f"// 그림영어 쇼츠 {span}회 · {len(items)}개 표현 (2026-12-27 갱신)\n")
+    f.write(f"// 그림영어 쇼츠 {span}회 · {len(items)}개 표현 (2026-12-29 갱신)\n")
     f.write("window.GAME_DATA = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n")
 
 # 정리 문서

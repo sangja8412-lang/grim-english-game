@@ -42,9 +42,26 @@ SRC = {
     30: ("cut", "/workspace/work/grim30/cut%d_stage%d.png"),
     31: ("cut", "/workspace/work/grim31/cut%d_stage%d.png"),
     32: ("cut", "/workspace/work/grim32/cut%d_stage%d.png"),
+    33: ("cut", "/workspace/work/grim33/cut%d_stage%d.png"),
+    34: ("cut", "/workspace/work/grim34/cut%d_stage%d.png"),
+    35: ("cut", "/workspace/work/grim35/cut%d_stage%d.png"),
+    36: ("cut", "/workspace/work/grim36/cut%d_stage%d.png"),
+    37: ("cut", "/workspace/work/grim37/cut%d_stage%d.png"),
+    38: ("cut", "/workspace/work/grim38/cut%d_stage%d.png"),
+}
+
+# 33~38회는 컷마다 인물 높이가 달라 정사각 크롭의 top_frac을 따로 잡는다.
+# (기본 0.0 = 위쪽 기준. 34회 1단계·37회 1단계·38회 전 단계는 인물이 아래쪽이라 아래로 내림)
+CROP = {
+    (34, 1): 0.075,
+    (37, 1): 0.030,
+    (38, 1): 0.208,
+    (38, 2): 0.186,
+    (38, 3): 0.223,
 }
 
 # 이미 있는 삽화는 덮어쓰지 않는다(1~21회 원본 보존, 22회 이후만 새로 생성). --force로 전체 재생성.
+# 33~38회는 cut2~4(1·2·3단계) 원본을 756×1344 → 정사각 720×720 JPEG(품질 84)로 저장.
 FORCE = "--force" in sys.argv
 
 
@@ -74,7 +91,7 @@ for ep, (kind, pat) in SRC.items():
         if not os.path.exists(path):
             print("MISSING", path); sys.exit(1)
         im = Image.open(path).convert("RGB")
-        sq = square(im).resize((720, 720), Image.LANCZOS)
+        sq = square(im, CROP.get((ep, s), 0.0)).resize((720, 720), Image.LANCZOS)
         sq.save(os.path.join(OUT, f"e{ep:02d}-{s}.jpg"), quality=84, optimize=True)
         if ep == 21:
             ff = four_five(im).resize((1100, 1375), Image.LANCZOS)

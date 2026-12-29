@@ -1,4 +1,4 @@
-// 그림영어 쇼츠 1~32회 · 96개 표현 (2026-12-27 갱신)
+// 그림영어 쇼츠 1~38회 · 114개 표현 (2026-12-29 갱신)
 window.GAME_DATA = {
  "channel": "https://www.youtube.com/@GRIM_ENG",
  "instagram": "https://www.instagram.com/grim_eng_daily/",
@@ -1120,6 +1120,216 @@ window.GAME_DATA = {
      "ex_en": "He got promoted twice in one year. I'm green with envy!",
      "ex_ko": "그는 1년에 두 번 승진했어. 배 아플 만큼 부러워!",
      "img": "img/e32-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 33,
+   "topic": "실망",
+   "emoji": "😞",
+   "yt": "https://youtube.com/shorts/5lEpwz6qGqs",
+   "expressions": [
+    {
+     "ep": 33,
+     "stage": 1,
+     "en": "I'm a bit let down.",
+     "ko": "살짝 아쉬워! — 살짝 아쉬울 때 툭 던지는 한마디",
+     "ex_en": "I couldn't get tickets for the concert. I'm a bit let down.",
+     "ex_ko": "콘서트 표를 못 구했어. 살짝 아쉬워.",
+     "img": "img/e33-1.jpg"
+    },
+    {
+     "ep": 33,
+     "stage": 2,
+     "en": "That's a huge bummer.",
+     "ko": "진짜 아쉽다! — 꽤 허탈하고 실망할 때 쓰는 표현",
+     "ex_en": "You can't make it to the trip? That's a huge bummer.",
+     "ex_ko": "여행 못 온다고? 진짜 아쉽다.",
+     "img": "img/e33-2.jpg"
+    },
+    {
+     "ep": 33,
+     "stage": 3,
+     "en": "I'm crushed!",
+     "ko": "완전 멘탈 붕괴! — 마음 무너질 만큼 실망할 때",
+     "ex_en": "Our team lost in the final. I'm crushed!",
+     "ex_ko": "우리 팀이 결승에서 졌어. 완전 멘탈 붕괴야!",
+     "img": "img/e33-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 34,
+   "topic": "귀찮음",
+   "emoji": "😩",
+   "yt": "https://youtube.com/shorts/gkx8DRwxp8E",
+   "expressions": [
+    {
+     "ep": 34,
+     "stage": 1,
+     "en": "I'm feeling lazy.",
+     "ko": "살짝 귀찮아! — 살짝 귀찮을 때 툭 던지는 한마디",
+     "ex_en": "I'm feeling lazy, so let's just order in.",
+     "ex_ko": "살짝 귀찮으니까 그냥 배달 시켜 먹자.",
+     "img": "img/e34-1.jpg"
+    },
+    {
+     "ep": 34,
+     "stage": 2,
+     "en": "I can't be bothered.",
+     "ko": "진짜 하기 싫다! — 진짜 하기 싫을 때 쓰는 표현",
+     "ex_en": "I can't be bothered to cook tonight. Let's go out.",
+     "ex_ko": "오늘 저녁은 진짜 하기 싫어. 나가서 먹자.",
+     "img": "img/e34-2.jpg"
+    },
+    {
+     "ep": 34,
+     "stage": 3,
+     "en": "I'm glued to the couch!",
+     "ko": "소파에 붙어 꼼짝 못 해! — 소파에 붙어 꼼짝 못 할 때",
+     "ex_en": "It's too cold to go out. I'm glued to the couch!",
+     "ex_ko": "나가기엔 너무 추워. 소파에 붙어 꼼짝 못 하겠어!",
+     "img": "img/e34-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 35,
+   "topic": "짠맛",
+   "emoji": "🧂",
+   "yt": "https://youtube.com/shorts/JKyXkrFjA-w",
+   "expressions": [
+    {
+     "ep": 35,
+     "stage": 1,
+     "en": "It's a bit salty.",
+     "ko": "살짝 짭짤해! — 살짝 짭짤할 때 툭 던지는 한마디",
+     "ex_en": "\"How's the soup?\" \"It's a bit salty, but good.\"",
+     "ex_ko": "국물 어때? / 살짝 짭짤한데 맛있어.",
+     "img": "img/e35-1.jpg"
+    },
+    {
+     "ep": 35,
+     "stage": 2,
+     "en": "It's way too salty.",
+     "ko": "진짜 너무 짜! — 진짜 너무 짤 때 쓰는 표현",
+     "ex_en": "I added too much salt. It's way too salty!",
+     "ex_ko": "소금을 너무 많이 넣었어. 진짜 너무 짜!",
+     "img": "img/e35-2.jpg"
+    },
+    {
+     "ep": 35,
+     "stage": 3,
+     "en": "It's a salt bomb!",
+     "ko": "완전 소금 폭탄이야! — 완전 소금 폭탄일 때",
+     "ex_en": "Don't add the sauce. It's a salt bomb!",
+     "ex_ko": "소스는 넣지 마. 완전 소금 폭탄이야!",
+     "img": "img/e35-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 36,
+   "topic": "바람",
+   "emoji": "💨",
+   "yt": "https://youtube.com/shorts/VwT3eBQ48pA",
+   "expressions": [
+    {
+     "ep": 36,
+     "stage": 1,
+     "en": "It's a bit breezy.",
+     "ko": "살짝 선선해! — 살짝 부는 바람에 툭 던지는 한마디",
+     "ex_en": "It's a bit breezy by the river, so bring a jacket.",
+     "ex_ko": "강가라서 살짝 선선해. 겉옷 챙겨.",
+     "img": "img/e36-1.jpg"
+    },
+    {
+     "ep": 36,
+     "stage": 2,
+     "en": "It's really windy.",
+     "ko": "바람이 꽤 세네! — 바람이 꽤 세게 불 때 쓰는 표현",
+     "ex_en": "Hold on to your hat. It's really windy today!",
+     "ex_ko": "모자 꼭 잡아. 오늘 바람이 꽤 세!",
+     "img": "img/e36-2.jpg"
+    },
+    {
+     "ep": 36,
+     "stage": 3,
+     "en": "It's howling out here!",
+     "ko": "날아갈 만큼 칼바람이야! — 칼바람이 휘몰아칠 때",
+     "ex_en": "Don't open that door. It's howling out here!",
+     "ex_ko": "그 문 열지 마. 날아갈 만큼 칼바람이야!",
+     "img": "img/e36-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 37,
+   "topic": "눈",
+   "emoji": "❄️",
+   "yt": "https://youtube.com/shorts/Zk2TH6cVnDk",
+   "expressions": [
+    {
+     "ep": 37,
+     "stage": 1,
+     "en": "It's just flurries.",
+     "ko": "살짝 눈발만 날려! — 살짝 눈발만 날릴 때 쓰는 표현",
+     "ex_en": "Don't worry, it's just flurries. The roads are fine.",
+     "ex_ko": "걱정 마, 살짝 눈발만 날려. 길은 괜찮아.",
+     "img": "img/e37-1.jpg"
+    },
+    {
+     "ep": 37,
+     "stage": 2,
+     "en": "It's piling up fast!",
+     "ko": "눈이 금방 쌓이네! — 눈이 순식간에 쌓일 때 쓰는 표현",
+     "ex_en": "Look outside. It's piling up fast!",
+     "ex_ko": "밖 좀 봐. 눈이 금방 쌓이네!",
+     "img": "img/e37-2.jpg"
+    },
+    {
+     "ep": 37,
+     "stage": 3,
+     "en": "It's a total whiteout!",
+     "ko": "앞이 안 보이는 폭설이야! — 앞이 안 보이는 폭설일 때",
+     "ex_en": "I can't see the road. It's a total whiteout!",
+     "ex_ko": "도로가 안 보여. 앞이 안 보이는 폭설이야!",
+     "img": "img/e37-3.jpg"
+    }
+   ]
+  },
+  {
+   "no": 38,
+   "topic": "웃김",
+   "emoji": "😂",
+   "yt": "https://youtube.com/shorts/rW-Fc1_Ayu4",
+   "expressions": [
+    {
+     "ep": 38,
+     "stage": 1,
+     "en": "That's pretty funny.",
+     "ko": "살짝 피식했어! — 살짝 피식했을 때 쓰는 표현",
+     "ex_en": "\"Did you see that dog video?\" \"Yeah, that's pretty funny.\"",
+     "ex_ko": "그 강아지 영상 봤어? / 응, 살짝 피식했어.",
+     "img": "img/e38-1.jpg"
+    },
+    {
+     "ep": 38,
+     "stage": 2,
+     "en": "That cracked me up!",
+     "ko": "진짜 빵 터졌어! — 진짜 빵 터졌을 때 쓰는 표현",
+     "ex_en": "Did you see his face? That cracked me up!",
+     "ex_ko": "걔 표정 봤어? 진짜 빵 터졌어!",
+     "img": "img/e38-2.jpg"
+    },
+    {
+     "ep": 38,
+     "stage": 3,
+     "en": "I'm dying laughing!",
+     "ko": "웃겨서 숨 넘어갈 뻔! — 웃겨서 숨 넘어갈 뻔할 때",
+     "ex_en": "Stop, stop—I'm dying laughing!",
+     "ex_ko": "그만, 그만—웃겨서 숨 넘어갈 것 같아!",
+     "img": "img/e38-3.jpg"
     }
    ]
   }
